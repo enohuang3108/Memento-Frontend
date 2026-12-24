@@ -6,6 +6,7 @@ const UPLOAD_ERRORS: Record<string, string> = {
   EVENT_ENDED: "活動已經結束，不能再上傳照片了。",
   EVENT_NOT_FOUND: "找不到這個活動，請重新掃描 QR Code。",
   RATE_LIMIT_EXCEEDED: "上傳的人比較多，請等一分鐘再試。",
+  EVENT_PHOTO_LIMIT: "這場活動今天的照片已經收滿了，請告訴主辦人。",
   FILE_TOO_LARGE: "照片超過 20MB，請換一張或先縮小。",
   UNSUPPORTED_TYPE: "這個檔案不是圖片，請換一張。",
   OFFLINE: "目前沒有網路，連上之後再重試。",

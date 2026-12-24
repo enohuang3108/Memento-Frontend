@@ -2,8 +2,10 @@ import { uploadErrorCode, uploadErrorMessage } from "./errorMessages";
 
 export const UPLOAD_TIMEOUT_MS = 90_000;
 const DEFAULT_RETRY_WAIT_MS = 2_000;
-const MAX_RETRY_WAIT_MS = 10_000;
-const RETRYABLE_STATUSES = new Set([429, 503]);
+/** 後端的額度每 10 秒更新一次，再加上隨機錯開的時間 */
+const MAX_RETRY_WAIT_MS = 14_000;
+/** 429 代表還沒存就被擋下，多試幾次也不會重複。503 不確定，只試一次 */
+const MAX_RETRIES: Record<number, number> = { 429: 6, 503: 1 };
 
 export interface UploadedPhoto {
   driveFileId: string;
@@ -56,17 +58,15 @@ export async function uploadPhoto(
   } = deps;
   if (!isOnline()) throw new UploadError("OFFLINE");
 
-  const first = await attemptUpload(request, send);
-  if (first.kind === "ok") return first.photo;
-  if (!RETRYABLE_STATUSES.has(first.status)) throw rejection(first);
+  for (let retries = 0; ; retries++) {
+    const attempt = await attemptUpload(request, send);
+    if (attempt.kind === "ok") return attempt.photo;
+    if (retries >= (MAX_RETRIES[attempt.status] ?? 0)) throw rejection(attempt);
 
-  const wait = retryWait(first.body, random);
-  if (wait > MAX_RETRY_WAIT_MS) throw rejection(first);
-  await new Promise((resolve) => setTimeout(resolve, wait));
-
-  const second = await attemptUpload(request, send);
-  if (second.kind === "ok") return second.photo;
-  throw rejection(second);
+    const wait = retryWait(attempt.body, random);
+    if (wait > MAX_RETRY_WAIT_MS) throw rejection(attempt);
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
 }
 
 function rejection({ status, body }: Extract<Attempt, { kind: "rejected" }>) {
@@ -79,7 +79,7 @@ function retryWait(body: ErrorBody, random: () => number): number {
     typeof body.retryAfter === "number"
       ? body.retryAfter
       : DEFAULT_RETRY_WAIT_MS;
-  return base + random() * 1_000;
+  return base + random() * 3_000;
 }
 
 async function attemptUpload(

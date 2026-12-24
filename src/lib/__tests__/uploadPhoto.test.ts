@@ -62,11 +62,35 @@ describe("uploadPhoto", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it.each([429, 503])("%i 自動重試一次", async (status) => {
-    const { send, outcome } = run([json({}, status), json(photo)]);
+  it("503 只自動重試一次", async () => {
+    const { send, outcome } = run([json({}, 503), json(photo)]);
     await vi.advanceTimersByTimeAsync(5_000);
     expect((await outcome).value).toEqual(photo);
     expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("429 是還沒存就被擋，照伺服器說的時間多等幾輪，最後只存一張", async () => {
+    const busy = () => json({ error: "RATE_LIMIT_EXCEEDED", retryAfter: 9_000 }, 429);
+    const { send, outcome } = run([busy(), busy(), busy(), json(photo)]);
+    await vi.advanceTimersByTimeAsync(40_000);
+    expect((await outcome).value).toEqual(photo);
+    expect(send).toHaveBeenCalledTimes(4);
+  });
+
+  it("一直 429 也會停，並說明原因", async () => {
+    const busy = () => json({ error: "RATE_LIMIT_EXCEEDED", retryAfter: 9_000 }, 429);
+    const { send, outcome } = run(Array.from({ length: 9 }, busy));
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect((await outcome).error?.code).toBe("RATE_LIMIT_EXCEEDED");
+    expect(send).toHaveBeenCalledTimes(7);
+  });
+
+  it("活動照片收滿了：不重試，請訪客告訴主辦人", async () => {
+    const { send, outcome } = run([json({ error: "EVENT_PHOTO_LIMIT" }, 409)]);
+    const { error } = await outcome;
+    expect(error?.code).toBe("EVENT_PHOTO_LIMIT");
+    expect(error?.message).toContain("收滿了");
+    expect(send).toHaveBeenCalledTimes(1);
   });
 
   it("重試也失敗就停，不會一直試", async () => {
