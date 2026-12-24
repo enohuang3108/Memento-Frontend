@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* 不放進 layer：theme 的邊角畫法要蓋得過 utilities */
+@import "../themes/themes.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -43,6 +45,35 @@
   --color-card: #ffffff;
   --color-ring: #8b5cf6;
 
+  /* ===== 給 theme 覆寫的語意色 ===== */
+  --color-outline: #1e293b; /* 卡片、按鈕的外框 */
+  --color-field-line: oklch(86.9% 0.022 252.894);
+  --color-secondary-foreground: #ffffff;
+  --color-tertiary-foreground: #1e293b;
+  --color-danger: oklch(57.7% 0.245 27.325);
+  --color-danger-soft: oklch(97.1% 0.013 17.38);
+  --color-danger-line: oklch(70.4% 0.191 22.216);
+  --color-warning: oklch(76.9% 0.188 70.08);
+  --color-tile-1: oklch(94.8% 0.028 342.258);
+  --color-tile-1-ink: oklch(71.8% 0.202 349.761);
+  --color-tile-2: oklch(93.2% 0.032 255.585);
+  --color-tile-2-ink: oklch(70.7% 0.165 254.624);
+
+  --color-tertiary-ink: #fbbf24;
+  --color-accent-ink: #8b5cf6; /* 強調色拿來當文字時用，底色太淺的主題要另外給深色 */
+  --color-sheet: #fffdf5;
+  --color-scrim: rgb(30 41 59 / 0.3);
+
+  /* 拍立得成品是白底相紙，字色不跟 theme 走 */
+  --color-polaroid-ink: #1e293b;
+  --color-polaroid-ink-soft: #64748b;
+
+  /* ===== 給 theme 覆寫的形狀 ===== */
+  --radius-card: 18px;
+  --radius-field: 14px;
+  --radius-control: 9999px;
+  --radius-sheet: 1.5rem;
+
   /* Legacy mapping (backward compatible) */
   --color-primary: #8b5cf6;
   --color-primary-hover: #7c3aed;
@@ -54,9 +85,12 @@
   --shadow-pop-hover: 6px 6px 0px 0px #1e293b;
   --shadow-pop-active: 2px 2px 0px 0px #1e293b;
   --shadow-pop-sm: 3px 3px 0px 0px #1e293b;
+  --shadow-pop-xs: 2px 2px 0px 0px #1e293b;
+  --shadow-sheet: 0px -4px 0px 0px #1e293b;
   --shadow-pop-color: 4px 4px 0px 0px #f472b6;
   --shadow-pop-violet: 4px 4px 0px 0px #8b5cf6;
   --shadow-soft: 8px 8px 0px 0px #e2e8f0;
+  --shadow-soft-sm: 4px 4px 0px 0px #e2e8f0;
 
   /* Fonts */
   --font-heading: 'LINE Seed TW', 'Inter', sans-serif;
@@ -141,67 +175,70 @@
 
 /* ===== Playful Component Utilities ===== */
 
+/* 陰影走變數，不用 Tailwind 的 shadow-*（它會把值寫死進 class，theme 蓋不掉） */
+@utility elev {
+  box-shadow: var(--shadow-pop);
+}
+@utility elev-sm {
+  box-shadow: var(--shadow-pop-sm);
+}
+@utility elev-xs {
+  box-shadow: var(--shadow-pop-xs);
+}
+@utility elev-soft {
+  box-shadow: var(--shadow-soft-sm);
+}
+@utility elev-accent {
+  box-shadow: var(--shadow-pop-violet);
+}
+@utility elev-sheet {
+  box-shadow: var(--shadow-sheet);
+}
+
 /* Candy Button - Primary action button with hard shadow */
 @utility btn-candy {
-  @apply px-6 py-3 rounded-full font-heading font-bold text-white
-         bg-accent border-2 border-foreground transition-all duration-200;
+  @apply px-6 py-3 rounded-control font-heading font-bold text-accent-foreground
+         bg-accent border-2 border-outline;
   box-shadow: var(--shadow-pop);
+  transition: transform 160ms var(--ease-out-strong), box-shadow 160ms var(--ease-out-strong);
 }
 
 @utility btn-candy-pink {
-  @apply px-6 py-3 rounded-full font-heading font-bold text-white
-         bg-secondary border-2 border-foreground transition-all duration-200;
+  @apply px-6 py-3 rounded-control font-heading font-bold text-secondary-foreground
+         bg-secondary border-2 border-outline;
   box-shadow: var(--shadow-pop);
+  transition: transform 160ms var(--ease-out-strong), box-shadow 160ms var(--ease-out-strong);
 }
 
 @utility btn-candy-yellow {
-  @apply px-6 py-3 rounded-full font-heading font-bold text-foreground
-         bg-tertiary border-2 border-foreground transition-all duration-200;
+  @apply px-6 py-3 rounded-control font-heading font-bold text-tertiary-foreground
+         bg-tertiary border-2 border-outline;
   box-shadow: var(--shadow-pop);
+  transition: transform 160ms var(--ease-out-strong), box-shadow 160ms var(--ease-out-strong);
 }
 
 /* Sticker Card - Card with hard shadow that looks like a sticker */
 @utility card-sticker {
-  @apply bg-white rounded-2xl border-2 border-foreground transition-all duration-200;
+  @apply bg-card rounded-card border-2 border-outline;
   box-shadow: var(--shadow-pop);
 }
 
 @utility card-sticker-soft {
-  @apply bg-white rounded-2xl border-2 border-border transition-all duration-200;
+  @apply bg-card rounded-card border-2 border-border;
   box-shadow: var(--shadow-soft);
 }
 
 /* Input with playful focus effect */
 @utility input-playful {
-  @apply w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl
-         transition-all duration-200 outline-none;
+  @apply w-full px-4 py-3 bg-card border-2 border-field-line rounded-field outline-none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 /* Pill badge */
 @utility pill-badge {
-  @apply inline-flex items-center gap-2 px-4 py-2 rounded-full font-heading font-bold text-sm
-         border-2 border-foreground;
+  @apply inline-flex items-center gap-2 px-4 py-2 rounded-control font-heading font-bold text-sm
+         border-2 border-outline;
   box-shadow: var(--shadow-pop-sm);
-}
-
-/* Legacy utilities (backward compatible) */
-@utility card-modern {
-  @apply bg-white rounded-2xl border-2 border-foreground transition-all duration-200;
-  box-shadow: var(--shadow-pop);
-}
-
-@utility btn-primary {
-  @apply px-6 py-3 rounded-full font-heading font-bold text-white bg-accent border-2 border-foreground transition-all duration-200;
-  box-shadow: var(--shadow-pop);
-}
-
-@utility text-heading {
-  @apply font-heading text-text-main font-bold tracking-tight;
-}
-
-@utility card-cute {
-  @apply bg-white rounded-2xl border-2 border-foreground transition-all duration-200;
-  box-shadow: var(--shadow-pop);
 }
 
 /* Slide-up animation for modals */
@@ -221,27 +258,26 @@ code {
 
 /* ===== Interactive States ===== */
 
-/* Button hover/active states */
-.btn-candy:hover,
-.btn-candy-pink:hover,
-.btn-candy-yellow:hover,
-.btn-primary:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: var(--shadow-pop-hover);
+/* 觸控裝置點一下也會觸發 hover，只給真的有游標的裝置 */
+@media (hover: hover) and (pointer: fine) {
+  .btn-candy:hover,
+  .btn-candy-pink:hover,
+  .btn-candy-yellow:hover {
+    transform: var(--btn-hover-transform);
+    box-shadow: var(--shadow-pop-hover);
+  }
 }
 
 .btn-candy:active,
 .btn-candy-pink:active,
-.btn-candy-yellow:active,
-.btn-primary:active {
-  transform: translate(2px, 2px);
+.btn-candy-yellow:active {
+  transform: var(--btn-press-transform);
   box-shadow: var(--shadow-pop-active);
 }
 
 .btn-candy:disabled,
 .btn-candy-pink:disabled,
-.btn-candy-yellow:disabled,
-.btn-primary:disabled {
+.btn-candy-yellow:disabled {
   @apply opacity-60 cursor-not-allowed;
   transform: none;
   box-shadow: var(--shadow-pop);
@@ -250,7 +286,7 @@ code {
 /* Input focus states */
 .input-playful:focus {
   @apply border-accent;
-  box-shadow: 4px 4px 0px var(--color-accent);
+  box-shadow: var(--shadow-focus);
 }
 
 /* ===== Reduced Motion ===== */
@@ -273,6 +309,33 @@ code {
   --radius-2xl: calc(var(--radius) + 8px);
 }
 
-:root {
-  --radius: 0.625rem;
+@layer base {
+  :root {
+    --radius: 0.625rem;
+    --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --btn-hover-transform: translate(-2px, -2px);
+    --btn-press-transform: translate(2px, 2px);
+    --shadow-focus: 4px 4px 0px #8b5cf6;
+  }
+}
+
+/* 瀏覽器自己畫的部分也跟著 theme 走 */
+@layer base {
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-accent) 35%, transparent);
+  }
+  :root,
+  .theme-scope {
+    accent-color: var(--color-accent);
+  }
+  input,
+  textarea {
+    caret-color: var(--color-accent);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 2px;
+  }
 }

@@ -5,7 +5,7 @@
  * Standalone page for creating polaroid-style message board photos
  */
 
-import { GeometricBackground } from "@/components/decorations";
+import { ThemeBackdrop } from "@/themes/ThemeBackdrop";
 import { Logo } from "@/components/Logo";
 import {
   CompletionView,
@@ -17,6 +17,7 @@ import type { EventData } from "@/lib/api";
 import type { Illustration } from "@/lib/illustrations";
 import { clearPhoto, retrievePhoto } from "@/lib/photoStorage";
 import { ArrowLeft, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -219,7 +220,7 @@ export function MessageBoardClient({
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center relative overflow-hidden">
-        <GeometricBackground variant="minimal" />
+        <ThemeBackdrop variant="minimal" />
         <div className="text-center relative z-10">
           <Loader2 className="w-12 h-12 text-accent animate-spin mx-auto mb-4" />
           <p className="text-text-muted font-heading font-bold">載入中...</p>
@@ -233,17 +234,16 @@ export function MessageBoardClient({
     return (
       <div className="min-h-screen bg-background flex items-center justify-center relative overflow-hidden">
         <Logo />
-        <GeometricBackground variant="minimal" />
+        <ThemeBackdrop variant="minimal" />
         <div className="text-center relative z-10 max-w-md mx-auto px-4">
           <div className="card-sticker p-8">
-            <div className="text-6xl mb-4">😢</div>
             <h1 className="text-2xl font-heading font-bold text-text-main mb-2">
               找不到活動
             </h1>
             <p className="text-text-muted mb-6">{error}</p>
-            <a href="/" className="btn-candy inline-block">
+            <Link href="/" className="btn-candy inline-block">
               返回首頁
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -252,15 +252,15 @@ export function MessageBoardClient({
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
-      <GeometricBackground variant="minimal" />
+      <ThemeBackdrop variant="minimal" />
 
       <div className="max-w-lg mx-auto px-4 py-6 relative z-10">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6 animate-pop-in">
           <button
             onClick={handleBack}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-white border-2 border-foreground hover:bg-muted transition-colors"
-            style={{ boxShadow: "3px 3px 0px 0px #1e293b" }}
+            aria-label="返回"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-card border-2 border-outline elev-sm hover:bg-muted transition-colors"
             disabled={isComposing}
           >
             <ArrowLeft className="w-5 h-5" />
@@ -277,8 +277,8 @@ export function MessageBoardClient({
         <div>
           {/* Error Message */}
           {error && (
-            <div className="mb-4 p-3 bg-red-50 border-2 border-red-400 rounded-xl">
-              <p className="text-sm text-red-600 font-bold">{error}</p>
+            <div className="mb-4 p-3 bg-danger-soft border-2 border-danger-line rounded-field">
+              <p className="text-sm text-danger font-bold">{error}</p>
             </div>
           )}
 

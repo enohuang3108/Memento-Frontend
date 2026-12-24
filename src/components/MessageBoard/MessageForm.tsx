@@ -36,7 +36,7 @@ export function MessageForm({
           htmlFor="message"
           className="block text-sm font-heading font-bold text-text-muted mb-2"
         >
-          留言 <span className="text-red-500">*</span>
+          留言 <span className="text-danger">*</span>
         </label>
         <textarea
           id="message"

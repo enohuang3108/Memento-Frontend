@@ -183,7 +183,7 @@ export const PolaroidCanvas = forwardRef<HTMLDivElement, PolaroidCanvasProps>(
           {/* Message */}
           {message && (
             <p
-              className="text-text-main leading-snug wrap-break-word"
+              className="text-polaroid-ink leading-snug wrap-break-word"
               style={{
                 fontFamily: "ChenYuluoyan, sans-serif",
                 fontSize: `${messageFontSize}rem`,
@@ -200,7 +200,7 @@ export const PolaroidCanvas = forwardRef<HTMLDivElement, PolaroidCanvasProps>(
           >
             {relation && (
               <p
-                className="text-text-main opacity-85"
+                className="text-polaroid-ink opacity-85"
                 style={{ fontSize: `${getSmallFontSize(relation)}px` }}
               >
                 ─ {relation}
@@ -208,7 +208,7 @@ export const PolaroidCanvas = forwardRef<HTMLDivElement, PolaroidCanvasProps>(
             )}
             {locationTime && (
               <p
-                className="text-text-muted"
+                className="text-polaroid-ink-soft"
                 style={{ fontSize: `${getSmallFontSize(locationTime)}px` }}
               >
                 {locationTime}

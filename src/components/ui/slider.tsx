@@ -52,7 +52,7 @@ function Slider({
       <SliderPrimitive.Track
         data-slot="slider-track"
         className={cn(
-          "bg-slate-200 relative grow overflow-hidden rounded-full border-2 border-slate-300 data-[orientation=horizontal]:h-3 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-3",
+          "bg-border relative grow overflow-hidden rounded-full border-2 border-field-line data-[orientation=horizontal]:h-3 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-3",
         )}
       >
         <SliderPrimitive.Range
@@ -66,8 +66,7 @@ function Slider({
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
-          className="block size-6 shrink-0 rounded-full border-2 border-foreground bg-white transition-all hover:scale-110 focus-visible:scale-110 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
-          style={{ boxShadow: "2px 2px 0px 0px #1e293b" }}
+          className="block size-6 shrink-0 rounded-full border-2 border-outline bg-card elev-xs transition-transform hover:scale-110 focus-visible:scale-110 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </SliderPrimitive.Root>

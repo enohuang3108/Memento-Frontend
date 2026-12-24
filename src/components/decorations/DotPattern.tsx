@@ -25,7 +25,7 @@ export function DotPattern({
 }: DotPatternProps) {
   return (
     <div
-      className={`absolute inset-0 pointer-events-none ${className}`}
+      className={`dot-pattern absolute inset-0 pointer-events-none ${className}`}
       style={{
         backgroundImage: `radial-gradient(${color} ${dotSize}px, transparent ${dotSize}px)`,
         backgroundSize: `${spacing}px ${spacing}px`,

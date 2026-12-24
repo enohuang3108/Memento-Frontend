@@ -41,12 +41,11 @@ export function IllustrationGrid({
           key={item.id}
           onClick={() => onSelect(item.src)}
           className={`
-            w-16 h-16 p-2 rounded-xl border-2 border-border
-            hover:border-accent hover:shadow-md transition-all
+            w-16 h-16 p-2 rounded-field border-2 border-border
+            hover:border-accent transition-[border-color,scale] active:scale-[0.97]
             flex items-center justify-center
             ${needsDarkBackground ? "bg-gray-300" : "bg-white"}
           `}
-          style={{ boxShadow: "2px 2px 0px 0px #e2e8f0" }}
         >
           <div
             className="w-full h-full"

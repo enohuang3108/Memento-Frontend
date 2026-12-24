@@ -9,12 +9,20 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FolderOpen, Loader2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { ApiError, createEvent } from "@/lib/api";
+import { saveHostToken } from "@/lib/hostToken";
 import {
   GeometricBackground,
   SquiggleUnderline,
 } from "@/components/decorations";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8787";
+const CREATE_ERRORS: Record<string, string> = {
+  INVALID_DRIVE_FOLDER_ID: "這不像 Google Drive 資料夾的連結，請重新複製一次",
+  DRIVE_FOLDER_DENIED:
+    "Memento 打不開這個資料夾。請先把它共用給 oddlabcc@gmail.com，權限選「編輯者」，再試一次",
+  DRIVE_NOT_A_FOLDER: "這是檔案的連結，請改貼資料夾的連結",
+  NETWORK: "連不上伺服器，請檢查網路後再試一次",
+};
 
 /**
  * Extract Google Drive folder ID from various URL formats
@@ -29,7 +37,7 @@ function extractDriveFolderId(input: string): string | null {
   // If it looks like a URL, try to extract the folder ID
   if (trimmedInput.includes("drive.google.com")) {
     // Match patterns like /folders/ID or /folders/ID?param=value
-    const match = trimmedInput.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+    const match = trimmedInput.match(/(?:\/folders\/|[?&]id=)([a-zA-Z0-9_-]+)/);
     return match ? match[1] : null;
   }
 
@@ -62,23 +70,13 @@ export default function HomePage() {
     setIsCreating(true);
 
     try {
-      const res = await fetch(`${API_URL}/events`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ driveFolderId: extractedId }),
-      });
-
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || "建立活動失敗");
-      }
-
-      const data = await res.json();
-
-      // Navigate to the event page
-      router.push(`/event/${data.event.id}`);
+      const { event, hostToken, driveAccess } = await createEvent(extractedId);
+      if (hostToken) saveHostToken(event.id, hostToken);
+      const warning = driveAccess === "readonly" ? "?drive=readonly" : "";
+      router.push(`/event/${event.id}/setup${warning}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "建立活動失敗");
+      const code = err instanceof ApiError ? err.code : "";
+      setError(CREATE_ERRORS[code] ?? "建立活動失敗，請稍後再試一次");
       setIsCreating(false);
     }
   };
@@ -135,7 +133,7 @@ export default function HomePage() {
           className="relative animate-pop-in"
           style={{ animationDelay: "0.15s" }}
         >
-          <div className="card-sticker p-8 relative z-20 bg-white">
+          <div className="card-sticker p-8 relative z-20">
             {/* Create Event Form */}
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
@@ -180,8 +178,11 @@ export default function HomePage() {
               </div>
 
               {error && (
-                <div className="p-4 bg-red-50 border-2 border-red-400 rounded-xl animate-wiggle">
-                  <p className="text-sm text-red-600 text-center font-bold">
+                <div
+                  role="alert"
+                  className="p-4 bg-danger-soft border-2 border-danger-line rounded-field animate-wiggle"
+                >
+                  <p className="text-sm text-danger text-center font-bold">
                     {error}
                   </p>
                 </div>

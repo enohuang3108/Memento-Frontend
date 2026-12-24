@@ -6,10 +6,15 @@
  * Playful Geometric Design System - SVG icons with hover effects
  */
 
-import { useState, type FormEvent } from "react";
+import type { DanmakuRejection } from "@/hooks/useDanmakuSender";
+import { motion } from "motion/react";
+import { useEffect, useState, type FormEvent } from "react";
 
 interface DanmakuInputProps {
-  onSend: (content: string) => void;
+  /** 回傳有沒有真的送出去 */
+  onSend: (content: string) => boolean;
+  /** 伺服器擋下來或斷線時沒送成的那一則 */
+  rejection?: DanmakuRejection | null;
   disabled?: boolean;
 }
 
@@ -26,105 +31,124 @@ const QUICK_EMOJIS: QuickEmoji[] = [
   { emoji: "sticker:4", icon: "/assets/danmaku-icons/4.svg", alt: "貼圖 4" },
   { emoji: "sticker:5", icon: "/assets/danmaku-icons/5.svg", alt: "貼圖 5" },
 ];
-const EMOJI_COOLDOWN_MS = 1000; // 1秒冷卻時間
+/** 伺服器限制每人 2 秒一則；多留一點，網路快慢不一時才不會被擋 */
+const COOLDOWN_MS = 2_150;
 const MAX_DANMAKU_LENGTH = 50;
 
-export function DanmakuInput({ onSend, disabled = false }: DanmakuInputProps) {
+interface Notice {
+  message: string;
+  tone: "info" | "error";
+}
+
+export function DanmakuInput({
+  onSend,
+  rejection = null,
+  disabled = false,
+}: DanmakuInputProps) {
   const [content, setContent] = useState("");
-  const [emojiCooldowns, setEmojiCooldowns] = useState<Record<string, boolean>>(
-    {},
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [cooldown, setCooldown] = useState<{ id: number; ms: number } | null>(
+    null,
   );
-  const [pressedEmoji, setPressedEmoji] = useState<string | null>(null);
+  const [handledRejection, setHandledRejection] = useState(0);
+
+  if (rejection && rejection.id !== handledRejection) {
+    setHandledRejection(rejection.id);
+    // 對方已經在打下一則時不能蓋掉，改成把原文寫在提示裡
+    const hasDraft = content.trim() !== "";
+    const quoted =
+      hasDraft && rejection.content ? `（「${rejection.content}」）` : "";
+    setNotice({ message: rejection.message + quoted, tone: rejection.tone });
+    if (rejection.content && !hasDraft) setContent(rejection.content);
+    if (rejection.retryAfterMs) {
+      setCooldown({ id: rejection.id, ms: rejection.retryAfterMs });
+    }
+  }
+
+  useEffect(() => {
+    if (!cooldown) return;
+    const timer = setTimeout(() => setCooldown(null), cooldown.ms);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
+
+  const isCoolingDown = cooldown !== null;
+  const hasText = content.trim() !== "";
+  const canSend = !disabled && hasText;
+
+  const send = (text: string): boolean => {
+    if (disabled || isCoolingDown) return false;
+    if (!onSend(text)) {
+      setNotice({
+        message: "現在沒有連上，等連線恢復再送一次。",
+        tone: "info",
+      });
+      return false;
+    }
+    setNotice(null);
+    setCooldown({ id: Date.now(), ms: COOLDOWN_MS });
+    return true;
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    sendContent(content);
-  };
-
-  const sendContent = (text: string) => {
-    const trimmed = text.trim();
-    if (!trimmed) return;
-
-    onSend(trimmed);
-    setContent("");
-  };
-
-  const handleEmojiClick = (emoji: string) => {
-    // 如果該 emoji 正在冷卻中，不執行任何操作
-    if (emojiCooldowns[emoji]) return;
-
-    // 發送 emoji
-    sendContent(emoji);
-
-    // 設置該 emoji 為冷卻狀態
-    setEmojiCooldowns((prev) => ({ ...prev, [emoji]: true }));
-
-    // 按壓動畫
-    setPressedEmoji(emoji);
-    setTimeout(() => setPressedEmoji(null), 150);
-
-    // 1秒後恢復
-    setTimeout(() => {
-      setEmojiCooldowns((prev) => ({ ...prev, [emoji]: false }));
-    }, EMOJI_COOLDOWN_MS);
+    if (hasText && send(content.trim())) setContent("");
   };
 
   return (
     <div className="flex flex-col gap-6 w-full mx-auto py-4">
       {/* Quick Emoji SVG Buttons */}
-      <div className="flex gap-2 justify-center">
-        {QUICK_EMOJIS.map(({ emoji, icon, alt }) => {
-          const isCoolingDown = emojiCooldowns[emoji];
-          const isPressed = pressedEmoji === emoji;
-
-          return (
-            <button
-              key={emoji}
-              type="button"
-              onClick={() => handleEmojiClick(emoji)}
-              disabled={disabled || isCoolingDown}
-              className={`
-                p-1 size-14
-                transition-all duration-150 ease-out
-                hover:scale-110 hover:-rotate-6
-                active:scale-90
-                disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:rotate-0
-                cursor-pointer select-none
-                ${isPressed ? "scale-90" : ""}
-              `}
-            >
-              <img
-                src={icon}
-                alt={alt}
-                className="size-full object-contain"
-                draggable={false}
-              />
-            </button>
-          );
-        })}
+      <div className="sticker-row flex gap-2 justify-center">
+        {QUICK_EMOJIS.map(({ emoji, icon, alt }) => (
+          <button
+            key={emoji}
+            type="button"
+            onClick={() => send(emoji)}
+            disabled={disabled}
+            aria-disabled={isCoolingDown || undefined}
+            className={`
+              p-1 size-14
+              transition-[scale,rotate,opacity] duration-150 ease-out
+              disabled:opacity-30 disabled:cursor-not-allowed
+              select-none
+              ${
+                isCoolingDown
+                  ? "opacity-50 cursor-default"
+                  : "cursor-pointer enabled:hover:scale-110 enabled:hover:-rotate-6 enabled:active:scale-[0.97]"
+              }
+            `}
+          >
+            <img
+              src={icon}
+              alt={alt}
+              className="size-full object-contain"
+              draggable={false}
+            />
+          </button>
+        ))}
       </div>
 
       <form onSubmit={handleSubmit} className="relative">
-        <div
-          className="relative bg-white rounded-full border-2 border-foreground transition-all"
-          style={{ boxShadow: "4px 4px 0px 0px #1E293B" }}
-        >
+        <div className="danmaku-field relative bg-card rounded-control border-2 border-outline elev">
           <input
             type="text"
             value={content}
-            onChange={(e) => setContent(e.target.value)}
+            onChange={(e) => {
+              setContent(e.target.value);
+              setNotice(null);
+            }}
             placeholder="發送彈幕..."
-            disabled={disabled}
+            aria-label="彈幕內容"
+            enterKeyHint="send"
             maxLength={MAX_DANMAKU_LENGTH}
-            className="w-full bg-transparent border-none focus:outline-none text-text-main placeholder:text-text-muted/50 text-lg px-5 py-3 pr-36 rounded-full font-body"
+            className="w-full bg-transparent border-none focus:outline-none text-text-main placeholder:text-text-muted/50 text-lg px-5 py-3 pr-36 rounded-control font-body"
           />
           {content.length > 0 && (
             <span
               className={`absolute right-22 top-1/2 -translate-y-1/2 text-xs font-body transition-colors ${
                 content.length >= MAX_DANMAKU_LENGTH
-                  ? "text-red-500 font-bold"
+                  ? "text-danger font-bold"
                   : content.length >= MAX_DANMAKU_LENGTH - 10
-                    ? "text-amber-500"
+                    ? "text-warning"
                     : "text-text-muted/50"
               }`}
             >
@@ -133,21 +157,44 @@ export function DanmakuInput({ onSend, disabled = false }: DanmakuInputProps) {
           )}
           <button
             type="submit"
-            disabled={disabled || !content.trim()}
-            className={`absolute right-2 top-1/2 -translate-y-1/2 flex-shrink-0 font-heading font-bold transition-all whitespace-nowrap px-4 py-1.5 rounded-full
+            disabled={!canSend}
+            aria-disabled={isCoolingDown || undefined}
+            className={`danmaku-send absolute right-2 top-1/2 -translate-y-1/2 flex-shrink-0 font-heading font-bold transition-[color,background-color,opacity,scale] whitespace-nowrap px-4 py-1.5 rounded-control
+              after:absolute after:-inset-x-1 after:-inset-y-2 after:content-['']
               ${
-                disabled || !content.trim()
-                  ? "text-text-muted/30 cursor-not-allowed"
-                  : "text-white bg-accent hover:bg-primary-hover border-2 border-foreground"
-              }`}
-            style={
-              disabled || !content.trim()
-                ? {}
-                : { boxShadow: "2px 2px 0px 0px #1E293B" }
-            }
+                canSend
+                  ? "text-accent-foreground bg-accent hover:bg-primary-hover border-2 border-outline elev-xs active:scale-[0.97]"
+                  : "text-text-muted/30 cursor-not-allowed"
+              } ${canSend && isCoolingDown ? "opacity-60" : ""}`}
           >
+            {/* 由左往右填滿，填滿就能再送下一則 */}
+            {cooldown && (
+              <span
+                aria-hidden
+                className="absolute inset-0 overflow-hidden rounded-control motion-reduce:hidden"
+              >
+                <motion.span
+                  key={cooldown.id}
+                  className="absolute inset-0 bg-accent/25"
+                  initial={{ x: "-100%" }}
+                  animate={{ x: "0%" }}
+                  transition={{ duration: cooldown.ms / 1000, ease: "linear" }}
+                />
+              </span>
+            )}
             發送
           </button>
+        </div>
+        <div role="status">
+          {notice && (
+            <p
+              className={`mt-3 px-5 text-sm font-bold ${
+                notice.tone === "error" ? "text-danger" : "text-text-muted"
+              }`}
+            >
+              {notice.message}
+            </p>
+          )}
         </div>
       </form>
     </div>

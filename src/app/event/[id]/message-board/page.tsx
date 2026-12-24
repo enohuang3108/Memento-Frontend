@@ -1,9 +1,18 @@
 import { fetchEvent } from "@/lib/api";
-import type { Metadata } from "next";
+import { resolveTheme } from "@/themes";
+import { ThemeProvider } from "@/themes/ThemeProvider";
+import type { Metadata, Viewport } from "next";
 import { MessageBoardClient } from "./MessageBoardClient";
 
 interface PageProps {
   params: Promise<{ id: string }>;
+}
+
+export async function generateViewport({
+  params,
+}: PageProps): Promise<Viewport> {
+  const event = await fetchEvent((await params).id);
+  return { themeColor: resolveTheme(event?.theme).browserColor };
 }
 
 export async function generateMetadata({
@@ -39,5 +48,9 @@ export default async function MessageBoardPage({ params }: PageProps) {
   const { id } = await params;
   const event = await fetchEvent(id);
 
-  return <MessageBoardClient activityId={id} initialEvent={event} />;
+  return (
+    <ThemeProvider initialThemeId={event?.theme} title={event?.title}>
+      <MessageBoardClient activityId={id} initialEvent={event} />
+    </ThemeProvider>
+  );
 }

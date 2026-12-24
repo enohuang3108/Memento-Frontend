@@ -102,7 +102,7 @@ export function ImageCropper({
         <DialogOverlay className="bg-black/80" />
         <DialogContent
           showCloseButton={false}
-          className="flex flex-col p-0 gap-0 border-2 border-foreground
+          className="flex flex-col p-0 gap-0 border-2 border-outline
             fixed inset-0 max-w-none w-full h-full translate-x-0 translate-y-0 top-0 left-0 rounded-none
             sm:inset-auto sm:top-[50%] sm:left-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:w-[90vw] sm:max-w-2xl sm:h-[85vh] sm:rounded-xl"
         >
@@ -113,7 +113,7 @@ export function ImageCropper({
           <DotPatternSubtle className="opacity-30" />
 
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b-2 border-foreground relative z-10">
+          <div className="flex items-center justify-between p-4 border-b-2 border-outline relative z-10">
             <button
               onClick={onClose}
               disabled={isProcessing}
@@ -129,7 +129,7 @@ export function ImageCropper({
             <button
               onClick={handleConfirm}
               disabled={isProcessing || !croppedAreaPixels}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-accent text-white hover:bg-accent/90 transition-colors disabled:opacity-50"
+              className="w-10 h-10 flex items-center justify-center rounded-full bg-accent text-accent-foreground hover:bg-accent/90 transition-colors disabled:opacity-50"
             >
               <Check className="w-6 h-6" />
             </button>
@@ -143,11 +143,11 @@ export function ImageCropper({
                 onClick={() => handleAspectChange(option.value)}
                 disabled={isProcessing}
                 className={`
-                  px-3 py-1.5 rounded-full text-sm font-medium transition-colors
+                  px-3 py-1.5 rounded-control text-sm font-medium transition-colors
                   ${
                     aspect === option.value
-                      ? "bg-accent text-white"
-                      : "bg-white border border-foreground/30 text-foreground hover:bg-muted/50"
+                      ? "bg-accent text-accent-foreground"
+                      : "bg-card border border-foreground/30 text-foreground hover:bg-muted/50"
                   }
                 `}
               >
@@ -178,14 +178,13 @@ export function ImageCropper({
           </div>
 
           {/* Controls */}
-          <div className="p-4 border-t-2 border-foreground relative z-10">
+          <div className="p-4 border-t-2 border-outline relative z-10">
             <div className="flex items-center justify-center gap-4">
               {/* Rotate Button */}
               <button
                 onClick={handleRotate}
                 disabled={isProcessing}
-                className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border-2 border-foreground hover:bg-muted/50 transition-colors disabled:opacity-50"
-                style={{ boxShadow: "2px 2px 0px 0px #1e293b" }}
+                className="flex items-center gap-2 px-4 py-2 rounded-control bg-card border-2 border-outline elev-xs hover:bg-muted/50 transition-colors disabled:opacity-50"
               >
                 <RotateCw className="w-5 h-5" />
                 <span className="font-medium">旋轉</span>
@@ -223,12 +222,11 @@ export function CropPhotoButton({ onClick }: { onClick: () => void }) {
     <button
       onClick={onClick}
       className="
-        flex-1 px-3 py-1.5 rounded-full bg-white text-foreground text-sm font-medium
+        flex-1 px-3 py-1.5 rounded-control bg-card text-foreground text-sm font-medium
         flex items-center justify-center
-        hover:bg-muted/50 transition-colors
-        border-2 border-foreground
+        hover:bg-muted/50 transition-[background-color,scale] active:scale-[0.97]
+        border-2 border-outline elev-xs
       "
-      style={{ boxShadow: "2px 2px 0px 0px #1e293b" }}
     >
       裁切照片
     </button>

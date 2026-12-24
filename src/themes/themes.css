@@ -1,0 +1,460 @@
+/*
+ * 每個 theme 覆寫 globals.css 裡的語意變數，外加少量版面調整。
+ * 預設的 playful 不寫在這裡，它就是 globals.css 的原值，所以預覽只能放在
+ * 沒有套 theme 的頁面裡（設定頁），不然外層的規則會滲進去。
+ */
+
+.theme-scope {
+  min-height: 100dvh;
+  background-color: var(--color-background);
+  color: var(--color-text-main);
+  font-family: var(--font-body);
+}
+
+/* ==========================================================================
+ * 藕：藕粉配灰紫，宋體標題、圓角、淡影。
+ * ======================================================================== */
+[data-theme="lotus"] {
+  --color-background: #eee5e7;
+  --color-foreground: #43353b;
+  --color-text-main: #43353b;
+  --color-text-muted: #71606a;
+  --color-muted: #f3eaed;
+  --color-muted-foreground: #71606a;
+  --color-card: #fdfbfb;
+  --color-sheet: #fdfbfb;
+  --color-accent: #7d6271;
+  --color-accent-ink: #7d6271;
+  --color-accent-foreground: #fff;
+  --color-primary: #7d6271;
+  --color-primary-hover: #6b5261;
+  --color-ring: #7d6271;
+  --color-secondary: #62607e;
+  --color-secondary-foreground: #fff;
+  --color-tertiary: #7d6271;
+  --color-tertiary-foreground: #fff;
+  --color-tertiary-ink: #71606a;
+  --color-quaternary: #4f6b5c;
+  --color-border: #e6dade;
+  --color-outline: transparent;
+  --color-field-line: #d6c6cc;
+  --color-danger: #884a52;
+  --color-danger-soft: #f8eff0;
+  --color-danger-line: #d8bbc0;
+  --color-warning: #7a5a1e;
+  --color-tile-1: #efe4e7;
+  --color-tile-1-ink: #7d6271;
+  --color-tile-2: #e6e5ee;
+  --color-tile-2-ink: #62607e;
+  --color-scrim: rgb(67 53 59 / 0.38);
+
+  --font-heading: "Chiron Sung HK", "Songti TC", "PMingLiU", serif;
+  --font-body: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+
+  --radius-card: 16px;
+  --radius-field: 12px;
+  --radius-sheet: 20px;
+
+  --shadow-pop: 0 1px 1px rgb(90 60 75 / 0.05), 0 14px 30px -18px rgb(90 60 75 / 0.45);
+  --shadow-pop-hover: 0 1px 1px rgb(90 60 75 / 0.05), 0 18px 34px -18px rgb(90 60 75 / 0.55);
+  --shadow-pop-active: 0 1px 1px rgb(90 60 75 / 0.05), 0 8px 18px -12px rgb(90 60 75 / 0.45);
+  --shadow-pop-sm: 0 1px 1px rgb(90 60 75 / 0.05), 0 8px 18px -12px rgb(90 60 75 / 0.45);
+  --shadow-pop-xs: 0 1px 1px rgb(90 60 75 / 0.05), 0 6px 12px -8px rgb(90 60 75 / 0.4);
+  --shadow-pop-violet: 0 1px 1px rgb(90 60 75 / 0.05), 0 10px 22px -14px rgb(90 60 75 / 0.4);
+  --shadow-soft: 0 0 0 0 transparent;
+  --shadow-soft-sm: 0 0 0 0 transparent;
+  --shadow-sheet: 0 -12px 30px -18px rgb(90 60 75 / 0.35);
+  --shadow-focus: 0 0 0 3px rgb(125 98 113 / 0.18);
+  --btn-hover-transform: translateY(-1px);
+  --btn-press-transform: scale(0.97);
+}
+
+.theme-scope[data-theme="lotus"],
+.guest-preview[data-theme="lotus"] {
+  background-image: linear-gradient(180deg, #f3ecec, #e9dfe2);
+}
+[data-theme="lotus"] .guest-page {
+  padding-inline: 20px;
+}
+[data-theme="lotus"] .event-header {
+  padding-top: 28px;
+}
+[data-theme="lotus"] .event-title {
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+}
+[data-theme="lotus"] .action-card {
+  padding: 18px;
+}
+
+/* ==========================================================================
+ * 圓卡：白底、粗標題、大圓角卡片加柔影。
+ * ======================================================================== */
+[data-theme="rounded"] {
+  --color-background: #fff;
+  --color-foreground: #222;
+  --color-text-main: #222;
+  --color-text-muted: #6a6a6a;
+  --color-muted: #f5f5f5;
+  --color-muted-foreground: #6a6a6a;
+  --color-card: #fff;
+  --color-sheet: #fff;
+  --color-accent: #222;
+  --color-accent-ink: #222;
+  --color-accent-foreground: #fff;
+  --color-primary: #222;
+  --color-primary-hover: #404040;
+  --color-ring: #222;
+  --color-secondary: #1d6b63;
+  --color-secondary-foreground: #fff;
+  --color-tertiary: #222;
+  --color-tertiary-foreground: #fff;
+  --color-tertiary-ink: #6a6a6a;
+  --color-quaternary: #1d6b63;
+  --color-border: #ebebeb;
+  --color-outline: #ebebeb;
+  --color-field-line: #dcdcdc;
+  --color-danger: #8f4a3c;
+  --color-danger-soft: #fbf5f3;
+  --color-danger-line: #e2c8c0;
+  --color-warning: #80600f;
+  --color-tile-1: #fdf1d6;
+  --color-tile-1-ink: #7a5a12;
+  --color-tile-2: #e0f0ee;
+  --color-tile-2-ink: #1d6b63;
+  --color-scrim: rgb(0 0 0 / 0.32);
+
+  --font-heading: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-body: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+
+  --radius-card: 20px;
+  --radius-field: 12px;
+  --radius-sheet: 24px;
+
+  --shadow-pop: 0 6px 20px -6px rgb(0 0 0 / 0.14);
+  --shadow-pop-hover: 0 8px 24px -6px rgb(0 0 0 / 0.2);
+  --shadow-pop-active: 0 2px 8px -2px rgb(0 0 0 / 0.16);
+  --shadow-pop-sm: 0 3px 10px -3px rgb(0 0 0 / 0.14);
+  --shadow-pop-xs: 0 2px 6px -2px rgb(0 0 0 / 0.12);
+  --shadow-pop-violet: 0 6px 18px -6px rgb(0 0 0 / 0.14);
+  --shadow-soft: 0 0 0 0 transparent;
+  --shadow-soft-sm: 0 0 0 0 transparent;
+  --shadow-sheet: 0 -6px 24px -8px rgb(0 0 0 / 0.16);
+  --shadow-focus: 0 0 0 1px #222;
+  --btn-hover-transform: none;
+  --btn-press-transform: scale(0.97);
+}
+[data-theme="rounded"] :is(.border-2, .card-sticker, .card-sticker-soft) {
+  border-width: 1px;
+}
+[data-theme="rounded"] :is(.btn-candy, .btn-candy-pink, .btn-candy-yellow) {
+  border-color: transparent;
+  border-radius: 12px;
+  box-shadow: none;
+}
+[data-theme="rounded"] .event-header {
+  text-align: left;
+}
+[data-theme="rounded"] .sticker-row {
+  justify-content: space-between;
+}
+[data-theme="rounded"] .sticker-row > * {
+  background-color: #f5f5f5;
+}
+
+/* ==========================================================================
+ * 厚鈕：圓體粗字，卡片和按鈕底邊加厚，按下去會壓扁。
+ * ======================================================================== */
+[data-theme="chunky"] {
+  --color-background: #fff;
+  --color-foreground: #3c4043;
+  --color-text-main: #3c4043;
+  --color-text-muted: #6b7075;
+  --color-muted: #f6f7f8;
+  --color-muted-foreground: #6b7075;
+  --color-card: #fff;
+  --color-sheet: #fff;
+  --color-accent: #2a8543;
+  --color-accent-ink: #2a8543;
+  --color-accent-foreground: #fff;
+  --color-primary: #2a8543;
+  --color-primary-hover: #247339;
+  --color-ring: #1a7ba8;
+  --color-secondary: #1a7ba8;
+  --color-secondary-foreground: #fff;
+  --color-tertiary: #2a8543;
+  --color-tertiary-foreground: #fff;
+  --color-tertiary-ink: #6b7075;
+  --color-quaternary: #2a8543;
+  --color-border: #e3e6e8;
+  --color-outline: #e3e6e8;
+  --color-field-line: #d3d7da;
+  --color-danger: #94501a;
+  --color-danger-soft: #fdf4ea;
+  --color-danger-line: #ecc99c;
+  --color-warning: #94501a;
+  --color-tile-1: #fff0c2;
+  --color-tile-1-ink: #8a5a00;
+  --color-tile-2: #d8f0fb;
+  --color-tile-2-ink: #176d95;
+  --color-scrim: rgb(60 64 67 / 0.42);
+
+  --font-heading: "Chiron GoRound TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-body: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+
+  --radius-card: 18px;
+  --radius-field: 14px;
+  --radius-control: 16px;
+  --radius-sheet: 0px;
+
+  /* 厚度畫成往下的實色陰影，按下去時一起收掉 */
+  --shadow-pop: 0 2px 0 0 #e3e6e8;
+  --shadow-pop-hover: 0 2px 0 0 #e3e6e8;
+  --shadow-pop-active: 0 0 0 0 #e3e6e8;
+  --shadow-pop-sm: 0 2px 0 0 #e3e6e8;
+  --shadow-pop-xs: 0 2px 0 0 #e3e6e8;
+  --shadow-pop-violet: 0 2px 0 0 #e3e6e8;
+  --shadow-soft: 0 0 0 0 transparent;
+  --shadow-soft-sm: 0 0 0 0 transparent;
+  --shadow-sheet: 0 0 0 0 transparent;
+  --shadow-focus: 0 0 0 3px rgb(26 123 168 / 0.18);
+  --btn-hover-transform: none;
+  --btn-press-transform: translateY(4px);
+}
+[data-theme="chunky"] :is(.btn-candy, .btn-candy-pink, .btn-candy-yellow) {
+  border-color: transparent;
+  box-shadow: 0 4px 0 0 #1d6132;
+}
+[data-theme="chunky"] :is(.btn-candy, .btn-candy-pink, .btn-candy-yellow):active {
+  box-shadow: 0 0 0 0 #1d6132;
+}
+[data-theme="chunky"] .danmaku-send:enabled {
+  border-color: transparent;
+  box-shadow: 0 3px 0 0 #1d6132;
+}
+[data-theme="chunky"] .danmaku-field {
+  background-color: #f6f7f8;
+  box-shadow: none;
+}
+[data-theme="chunky"] .sticker-row {
+  gap: 6px;
+}
+[data-theme="chunky"] .sticker-row > * {
+  border: 2px solid #e3e6e8;
+  border-radius: 16px;
+  box-shadow: 0 2px 0 0 #e3e6e8;
+}
+[data-theme="chunky"] .action-card {
+  padding: 16px;
+}
+
+/* ==========================================================================
+ * 奶油黃：奶油黃按鈕配可可棕字。黃色只當底色，文字與圖示一律用可可棕才看得清楚。
+ * ======================================================================== */
+[data-theme="butter"] {
+  --color-background: #fffdf4;
+  --color-foreground: #3b2a20;
+  --color-text-main: #3b2a20;
+  --color-text-muted: #7a675a;
+  --color-muted: #fff6d3;
+  --color-muted-foreground: #7a675a;
+  --color-card: #fff;
+  --color-sheet: #fff;
+  --color-accent: #ffde59;
+  --color-accent-ink: #3b2a20;
+  --color-accent-foreground: #3b2a20;
+  --color-primary: #ffde59;
+  --color-primary-hover: #ffd433;
+  --color-ring: #3b2a20;
+  --color-secondary: #3b2a20;
+  --color-secondary-foreground: #fff;
+  --color-tertiary: #ffde59;
+  --color-tertiary-foreground: #3b2a20;
+  --color-tertiary-ink: #7a675a;
+  --color-quaternary: #5b6b2e;
+  --color-border: #f3ead0;
+  --color-outline: #f3ead0;
+  --color-field-line: #e8dcb8;
+  --color-danger: #8a4b1f;
+  --color-danger-soft: #fff4e6;
+  --color-danger-line: #e9c79f;
+  --color-warning: #8a5a00;
+  --color-tile-1: #ffde59;
+  --color-tile-1-ink: #3b2a20;
+  --color-tile-2: #e9dfd2;
+  --color-tile-2-ink: #3b2a20;
+  --color-scrim: rgb(59 42 32 / 0.4);
+
+  --font-heading: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-body: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+
+  --radius-card: 22px;
+  --radius-field: 14px;
+  --radius-control: 16px;
+  --radius-sheet: 26px;
+
+  --shadow-pop: 0 0 0 0 transparent;
+  --shadow-pop-hover: 0 0 0 0 transparent;
+  --shadow-pop-active: 0 0 0 0 transparent;
+  --shadow-pop-sm: 0 0 0 0 transparent;
+  --shadow-pop-xs: 0 0 0 0 transparent;
+  --shadow-pop-violet: 0 0 0 0 transparent;
+  --shadow-soft: 0 0 0 0 transparent;
+  --shadow-soft-sm: 0 0 0 0 transparent;
+  --shadow-sheet: 0 -10px 30px -18px rgb(90 60 20 / 0.35);
+  --shadow-focus: 0 0 0 3px rgb(255 222 89 / 0.45);
+  --btn-hover-transform: none;
+  --btn-press-transform: scale(0.97);
+}
+[data-theme="butter"] :is(.border-2, .card-sticker, .card-sticker-soft) {
+  border-width: 1.5px;
+}
+[data-theme="butter"] :is(.btn-candy, .btn-candy-pink, .btn-candy-yellow) {
+  border-color: transparent;
+}
+[data-theme="butter"] :is(.text-accent, .group:hover .group-hover\:text-accent, .group:hover .group-hover\:text-primary-hover) {
+  color: var(--color-accent-ink);
+}
+[data-theme="butter"] :is(input, textarea) {
+  caret-color: var(--color-accent-ink);
+}
+[data-theme="butter"] .event-title {
+  font-weight: 900;
+}
+[data-theme="butter"] .sticker-row > * {
+  border-radius: 20px;
+  background-color: #fff3bf;
+}
+[data-theme="butter"] .action-card {
+  padding: 18px;
+}
+
+/* ---- 共用 ---- */
+[data-theme="lotus"] .font-heading:not(.event-title) {
+  font-weight: 500;
+}
+/* 漸層畫在最外層，頁面自己的底色要讓開 */
+.theme-scope[data-theme="lotus"] > .bg-background {
+  background-color: transparent;
+}
+:is([data-theme="rounded"], [data-theme="chunky"], [data-theme="butter"]) .event-title {
+  font-size: 2.125rem;
+  line-height: 1.25;
+}
+[data-theme="chunky"] .font-heading {
+  font-weight: 900;
+}
+:is([data-theme="rounded"], [data-theme="chunky"], [data-theme="butter"]) .event-header {
+  padding-top: 28px;
+}
+:is([data-theme="rounded"], [data-theme="chunky"], [data-theme="butter"]) .guest-page {
+  padding-inline: 20px;
+}
+[data-theme]:not([data-theme="playful"]) .action-card h2 {
+  font-size: 1.125rem;
+}
+[data-theme]:not([data-theme="playful"]) .action-card h2 + p {
+  font-size: 0.875rem;
+}
+/* 貼圖底下襯一個圓底 */
+:is([data-theme="rounded"], [data-theme="chunky"], [data-theme="butter"]) .sticker-row > * {
+  padding: 9px;
+}
+[data-theme="rounded"] .sticker-row > * {
+  border-radius: 50%;
+}
+:is([data-theme="lotus"], [data-theme="rounded"], [data-theme="chunky"], [data-theme="butter"]) .action-tile {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+}
+[data-theme]:not([data-theme="playful"]) ::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+/* 草圖裡送出鈕一直是實心的；還不能送的時候用淡一階表示 */
+[data-theme]:not([data-theme="playful"]) .danmaku-send:disabled {
+  background-color: color-mix(in oklab, var(--color-accent) 45%, var(--color-card));
+  color: var(--color-accent-foreground);
+}
+/* 完成頁兩顆按鈕上下相疊，第二顆改成外框，主要動作才明顯 */
+[data-theme]:not([data-theme="playful"]) .btn-candy-yellow + .btn-candy {
+  border: 1px solid var(--color-accent-ink);
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--color-accent-ink);
+}
+[data-theme]:not([data-theme="playful"]) .dot-pattern {
+  display: none;
+}
+[data-theme]:not([data-theme="playful"]) .stat-badge {
+  padding-inline: 4px;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--color-text-muted);
+}
+[data-theme]:not([data-theme="playful"]) .stat-badge :is(svg, span) {
+  color: inherit;
+  font-weight: 400;
+}
+
+/* ==========================================================================
+ * 設定頁
+ * ======================================================================== */
+.theme-option {
+  display: block;
+  width: fit-content;
+  cursor: pointer;
+}
+fieldset:disabled .theme-option {
+  cursor: default;
+}
+/* 外框自己固定用中性色，不然每換一次 theme 三個選項都會變樣 */
+.theme-option-phone {
+  position: relative;
+  display: block;
+  width: fit-content;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 10px 22px -12px rgb(0 0 0 / 0.35);
+  outline: 2px solid transparent;
+  outline-offset: 4px;
+  transition:
+    transform 160ms var(--ease-out-strong),
+    outline-color 160ms ease;
+}
+fieldset:enabled .theme-option:active .theme-option-phone {
+  transform: scale(0.98);
+}
+.theme-option:has(:checked) .theme-option-phone {
+  outline-color: var(--color-foreground);
+}
+.theme-option:has(:focus-visible) .theme-option-phone {
+  outline-width: 4px;
+}
+
+/* 照真實手機寬度排版再整個縮小，字級與邊角比例才會跟實機一樣 */
+.guest-preview {
+  position: relative;
+  width: 390px;
+  height: 660px;
+  overflow: hidden;
+  zoom: 0.268;
+  background-color: var(--color-background);
+  color: var(--color-text-main);
+  font-family: var(--font-body);
+  text-align: left;
+}
+@media (min-width: 640px) {
+  .guest-preview {
+    zoom: 0.42;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}

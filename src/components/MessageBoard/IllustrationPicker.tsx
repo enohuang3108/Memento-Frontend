@@ -35,12 +35,11 @@ export function IllustrationPicker({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-foreground/30" onClick={onClose} />
+      <div className="absolute inset-0 bg-scrim" onClick={onClose} />
 
       {/* Modal */}
       <div
-        className="relative bg-background rounded-t-3xl w-full max-w-lg p-6 pb-8 animate-slide-up border-t-2 border-x-2 border-foreground overflow-hidden"
-        style={{ boxShadow: "0px -4px 0px 0px #1E293B" }}
+        className="relative bg-sheet rounded-t-sheet w-full max-w-lg p-6 pb-8 animate-slide-up border-t-2 border-x-2 border-outline elev-sheet overflow-hidden"
       >
         <DotPatternSubtle className="opacity-30" />
 
@@ -52,7 +51,8 @@ export function IllustrationPicker({
 
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted/50 transition-colors"
+            aria-label="關閉"
+            className="size-11 -m-1.5 flex items-center justify-center rounded-full hover:bg-muted/50 transition-colors"
           >
             <X className="w-5 h-5 text-foreground" />
           </button>
@@ -93,12 +93,11 @@ export function AddIllustrationButton({ onClick }: { onClick: () => void }) {
     <button
       onClick={onClick}
       className="
-        flex-1 px-3 py-1.5 rounded-full bg-accent text-white text-sm font-medium
+        flex-1 px-3 py-1.5 rounded-control bg-accent text-accent-foreground text-sm font-medium
         flex items-center justify-center
-        hover:bg-accent/90 transition-colors
-        border-2 border-foreground
+        hover:bg-accent/90 transition-[background-color,scale] active:scale-[0.97]
+        border-2 border-outline elev-xs
       "
-      style={{ boxShadow: "2px 2px 0px 0px #1e293b" }}
     >
       加點裝飾
     </button>

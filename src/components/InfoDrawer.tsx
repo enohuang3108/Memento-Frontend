@@ -7,12 +7,15 @@
  * Playful Geometric Design System
  */
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { readHostToken } from "@/lib/hostToken";
 import {
   Camera,
   Check,
   Copy,
   QrCode,
+  Settings2,
   Users,
   Wifi,
   WifiOff,
@@ -50,10 +53,12 @@ export function InfoDrawer({
 
   // QR code URL (only available on client side)
   const [participantUrl, setParticipantUrl] = useState<string>("");
+  const [isHost, setIsHost] = useState(false);
 
   // Generate participant URL on client side
   useEffect(() => {
     setParticipantUrl(`${window.location.origin}/event/${activityId}`);
+    setIsHost(readHostToken(activityId) !== null);
   }, [activityId]);
 
   // QR code 五連點隱藏入口
@@ -176,7 +181,7 @@ export function InfoDrawer({
       {/* Backdrop */}
       {drawerState === "open" && (
         <div
-          className="fixed inset-0 bg-foreground/30 z-40 transition-opacity duration-300"
+          className="fixed inset-0 bg-scrim z-40 transition-opacity duration-300"
           onClick={() => setDrawerState("peek")}
         />
       )}
@@ -184,11 +189,10 @@ export function InfoDrawer({
       {/* Drawer */}
       <div
         ref={drawerRef}
-        className="fixed bottom-0 left-0 right-0 bg-background rounded-t-3xl z-50 transition-all duration-300 ease-out border-t-2 border-x-2 border-foreground overflow-hidden"
+        className="fixed bottom-0 left-0 right-0 bg-sheet rounded-t-sheet z-50 transition-[height,transform] duration-300 ease-(--ease-drawer) border-t-2 border-x-2 border-outline elev-sheet overflow-hidden"
         style={{
           height: getDrawerHeight(),
           transform: getTransform(),
-          boxShadow: "0px -4px 0px 0px #1E293B",
         }}
       >
         <DotPatternSubtle className="opacity-30" />
@@ -204,22 +208,22 @@ export function InfoDrawer({
           <div className="w-12 h-1.5 bg-foreground/30 rounded-full mx-auto mb-3" />
           <div className="flex items-center justify-center gap-3 flex-wrap">
             {/* Participants Badge */}
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-accent/10 rounded-full border-2 border-accent/30">
+            <div className="stat-badge flex items-center gap-2 px-3 py-1.5 bg-accent/10 rounded-full border-2 border-accent/30">
               <Users className="w-4 h-4 text-accent" />
               <span className="text-sm font-heading font-bold text-text-main">
                 {event.participantCount}
               </span>
             </div>
             {/* Photos Badge */}
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-tertiary/20 rounded-full border-2 border-tertiary/30">
-              <Camera className="w-4 h-4 text-tertiary" />
+            <div className="stat-badge flex items-center gap-2 px-3 py-1.5 bg-tertiary/20 rounded-full border-2 border-tertiary/30">
+              <Camera className="w-4 h-4 text-tertiary-ink" />
               <span className="text-sm font-heading font-bold text-text-main">
                 {event.photoCount}
               </span>
             </div>
             {/* Connection Status */}
             <div
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 ${
+              className={`stat-badge flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 ${
                 isConnected
                   ? "bg-quaternary/20 border-quaternary/30 text-quaternary"
                   : "bg-muted border-border text-text-muted"
@@ -248,8 +252,7 @@ export function InfoDrawer({
               </p>
             </div>
             <div
-              className="inline-block p-4 bg-white rounded-2xl border-2 border-foreground select-none"
-              style={{ boxShadow: "4px 4px 0px 0px #8B5CF6" }}
+              className="inline-block p-4 bg-white rounded-card border-2 border-outline elev-accent select-none"
               onClick={handleQRCodeClick}
             >
               {participantUrl ? (
@@ -265,7 +268,7 @@ export function InfoDrawer({
             </div>
             <button
               onClick={handleCopyUrl}
-              className="mt-4 w-full group relative overflow-hidden px-4 py-3 rounded-full transition-all border-2 border-border hover:border-accent hover:bg-accent/5"
+              className="mt-4 w-full group relative overflow-hidden px-4 py-3 rounded-control transition-[border-color,background-color,scale] active:scale-[0.97] border-2 border-border hover:border-accent hover:bg-accent/5"
             >
               <div className="flex items-center justify-center gap-2">
                 {isCopied ? (
@@ -286,6 +289,15 @@ export function InfoDrawer({
               </div>
             </button>
           </div>
+          {isHost && (
+            <Link
+              href={`/event/${activityId}/setup`}
+              className="flex min-h-11 items-center justify-center gap-2 font-heading text-sm font-bold text-text-main underline decoration-2 underline-offset-4"
+            >
+              <Settings2 className="h-4 w-4" />
+              主辦人設定：主題與連結
+            </Link>
+          )}
         </div>
       </div>
     </>
